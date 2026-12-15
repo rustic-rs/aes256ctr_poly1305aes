@@ -37,3 +37,5 @@ bytes = ["aead/bytes"]
 [package.metadata.docs.rs]
 all-features = true
 rustdoc-args = ["--document-private-items", "--generate-link-to-definition"]
+
+[lints]
