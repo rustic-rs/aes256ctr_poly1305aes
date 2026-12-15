@@ -45,7 +45,7 @@ dual licensed as above, without any additional terms or conditions.
 [docs-image]: https://docs.rs/aes256ctr_poly1305aes/badge.svg
 [docs-link]: https://docs.rs/aes256ctr_poly1305aes/
 [license-image]: https://img.shields.io/badge/license-Apache2.0/MIT-blue.svg
-[rustc-image]: https://img.shields.io/badge/rustc-1.51+-blue.svg
+[rustc-image]: https://img.shields.io/badge/rustc-1.89+-blue.svg
 [downloads-image]: https://img.shields.io/crates/d/aes256ctr_poly1305aes.svg
 [//]: # (general links)
 [1]: https://tools.ietf.org/html/rfc8439

@@ -9,31 +9,33 @@ keywords = ["aead", "aes256ctr", "aes", "poly1305"]
 license = "Apache-2.0 OR MIT"
 readme = "README.md"
 repository = "https://github.com/rustic-rs/aes256ctr_poly1305aes"
-rust-version = "1.60.0"
+rust-version = "1.89"
 description = """
 Pure Rust implementation of the AES256CTR-Poly1305AES Authenticated Encryption
 with optional architecture-specific hardware acceleration.
 """
 
 [dependencies]
-aead = { version = "0.5", default-features = false }
-aes = { version = "0.8" }
-cipher = "0.4"
-ctr = "0.9"
-poly1305 = "0.8"
+aead = { version = "0.6", default-features = false }
+aes = { version = "0.9", features = ["zeroize"] }
+cipher = "0.5"
+ctr = "0.10"
+poly1305 = { version = "0.9", features = ["zeroize"] }
 subtle = { version = "2", default-features = false }
 zeroize = { version = "1", default-features = false }
 
 [dev-dependencies]
-aead = { version = "0.5", features = ["dev"], default-features = false }
+aead = { version = "0.6", features = ["dev"], default-features = false }
 
 [features]
 default = ["alloc"]
-std = ["aead/std", "alloc"]
+std = ["alloc"]
 alloc = ["aead/alloc"]
-heapless = ["aead/heapless"]
-stream = ["aead/stream"]
+arrayvec = ["aead/arrayvec"]
+bytes = ["aead/bytes"]
 
 [package.metadata.docs.rs]
 all-features = true
 rustdoc-args = ["--document-private-items", "--generate-link-to-definition"]
+
+[lints]

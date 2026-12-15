@@ -1,8 +1,10 @@
 //! Core AEAD cipher implementation a StreamCipher and Poly1305.
 
 use ::cipher::StreamCipher;
+use aead::inout::InOutBuf;
 use aead::Error;
 use poly1305::Poly1305;
+use subtle::ConstantTimeEq;
 
 use super::Tag;
 
@@ -27,43 +29,42 @@ where
     }
 
     /// Encrypt the given message in-place, returning the authentication tag
-    pub(crate) fn encrypt_in_place_detached(
+    pub(crate) fn encrypt_inout_detached(
         mut self,
         associated_data: &[u8],
-        buffer: &mut [u8],
+        mut buffer: InOutBuf<'_, '_, u8>,
     ) -> Result<Tag, Error> {
         if !associated_data.is_empty() {
             return Err(Error);
         }
 
-        // TODO(tarcieri): interleave encryption with Poly1305
-        // See: <https://github.com/RustCrypto/AEADs/issues/74>
-        self.cipher.apply_keystream(buffer);
-        Ok(self.mac.compute_unpadded(buffer))
+        self.cipher
+            .try_apply_keystream_inout(buffer.reborrow())
+            .map_err(|_| Error)?;
+        Ok(self.mac.compute_unpadded(buffer.get_out()))
     }
 
     /// Decrypt the given message, first authenticating ciphertext integrity
     /// and returning an error if it's been tampered with.
-    pub(crate) fn decrypt_in_place_detached(
+    pub(crate) fn decrypt_inout_detached(
         mut self,
         associated_data: &[u8],
-        buffer: &mut [u8],
+        mut buffer: InOutBuf<'_, '_, u8>,
         tag: &Tag,
     ) -> Result<(), Error> {
         if !associated_data.is_empty() {
             return Err(Error);
         }
 
-        use subtle::ConstantTimeEq;
-        let expected_tag = self.mac.compute_unpadded(buffer);
+        let expected_tag = self.mac.compute_unpadded(buffer.get_in());
 
         // This performs a constant-time comparison using the `subtle` crate
         if expected_tag.ct_eq(tag).unwrap_u8() == 1 {
-            // TODO(tarcieri): interleave decryption with Poly1305
-            // See: <https://github.com/RustCrypto/AEADs/issues/74>
-            self.cipher.apply_keystream(buffer);
-            Ok(())
+            self.cipher
+                .try_apply_keystream_inout(buffer)
+                .map_err(|_| Error)
         } else {
+            buffer.get_out().fill(0);
             Err(Error)
         }
     }
